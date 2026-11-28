@@ -46,10 +46,14 @@ export function loadSiteModules() {
     ['@/data/search-index.json', loadJson('src/data/search-index.json')],
     ['@/data/video-library.json', loadJson('src/data/video-library.json')],
   ]);
-  const siteShared = evaluateDataModule('src/lib/site-shared.ts', jsonModules, new Map());
+  // Quote links follow the on-site form switch; both modules are plain and need no stubs.
+  const releaseFlags = evaluateDataModule('src/lib/release-flags.ts', jsonModules, new Map());
+  const quoteLink = evaluateDataModule('src/lib/quote-link.ts', jsonModules, new Map([['./release-flags', releaseFlags]]));
+  const siteShared = evaluateDataModule('src/lib/site-shared.ts', jsonModules, new Map([['./quote-link', quoteLink]]));
   const playlistData = evaluateDataModule('src/lib/playlist-data.ts', jsonModules, new Map());
   const siteData = evaluateDataModule('src/lib/site-data.ts', jsonModules, new Map([
     ['./site-shared', siteShared],
+    ['./quote-link', quoteLink],
     ['./playlist-data', playlistData],
   ]));
   return { siteData, siteShared, playlistData };

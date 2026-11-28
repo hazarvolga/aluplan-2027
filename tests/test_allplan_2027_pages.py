@@ -71,7 +71,8 @@ class EditionContentTests(unittest.TestCase):
             route = f"/2027/allplan-{slug}"
             with self.subTest(page=slug):
                 self.assertIn("isReleaseContentEnabled()", source)
-                self.assertIn("MAIN_QUOTE_FORM_URL", source)
+                # The shared quote link, either the plain constant or quoteHref() with the page's product.
+                self.assertRegex(source, r"MAIN_QUOTE_FORM_URL|quoteHref\(")
                 self.assertIn(f"buildRelease2027Metadata('{route}')", source)
                 self.assertIn(f"serializeJsonLd(buildRelease2027JsonLd('{route}'))", source)
                 self.assertIn(f"path: '{route}'", (ROOT / "src/lib/release-2027-routes.ts").read_text(encoding="utf-8"))

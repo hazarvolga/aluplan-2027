@@ -25,8 +25,12 @@ def special_view(text, route):
 
 class ExternalRequestChannelTests(unittest.TestCase):
     def test_single_common_request_destination_remains_the_existing_form(self):
-        data = read("src/lib/site-shared.ts")
-        self.assertRegex(data, rf"MAIN_QUOTE_FORM_URL\s*=\s*['\"]{re.escape(FORM_URL)}['\"]")
+        # 28.11.2026 user decision: the on-site form replaces Microsoft Forms once its switch is on.
+        # Until then, and as the fallback afterwards, the existing form stays the one destination.
+        link = read("src/lib/quote-link.ts")
+        self.assertRegex(link, rf"LEGACY_QUOTE_FORM_URL\s*=\s*['\"]{re.escape(FORM_URL)}['\"]")
+        self.assertIn("if (!isEnabled) return LEGACY_QUOTE_FORM_URL;", link)
+        self.assertIn("MAIN_QUOTE_FORM_URL = quoteHref()", read("src/lib/site-shared.ts"))
 
     def test_topbar_request_is_an_external_link_not_a_local_submit(self):
         shell = read("src/components/shell/SiteShell.tsx")
@@ -34,8 +38,9 @@ class ExternalRequestChannelTests(unittest.TestCase):
         end = shell.index("{/* Main Header", start)
         topbar = shell[start:end]
         self.assertIn("href={MAIN_QUOTE_FORM_URL}", topbar)
-        self.assertIn('target="_blank"', topbar)
-        self.assertIn('rel="noopener noreferrer"', topbar)
+        # New-tab attributes come from the same switch: present for the external form only.
+        self.assertIn("{...QUOTE_LINK_PROPS}", topbar)
+        self.assertIn("{ target: '_blank', rel: 'noopener noreferrer' }", read("src/lib/quote-link.ts"))
         for retired in ["requestModalOpen", "handleRequestSubmit", "setRequestIntent", "'/api/request'", "Talebiniz kaydedildi"]:
             self.assertNotIn(retired, shell)
 

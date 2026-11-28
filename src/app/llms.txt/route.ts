@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getHomepageData, SITE_ORIGIN } from '@/lib/site-data';
+import { getHomepageData, MAIN_QUOTE_FORM_URL, SITE_ORIGIN } from '@/lib/site-data';
 import { isAkademiEnabled, isReleaseContentEnabled } from '@/lib/release-flags';
 import { listAkademiPages } from '@/lib/akademi-pages';
 import { PUBLISHED_RELEASE_2027_ROUTES } from '@/lib/release-2027-routes';
 
 const homepageData = getHomepageData();
+// Absolute address of the current quote form: the on-site page once its switch is on.
+const quoteFormUrl = MAIN_QUOTE_FORM_URL.startsWith('/') ? `${SITE_ORIGIN}${MAIN_QUOTE_FORM_URL}` : MAIN_QUOTE_FORM_URL;
 const release2027Section = isReleaseContentEnabled()
   ? `
 ## 2027 Sürümleri (/2027)
@@ -38,7 +40,7 @@ const LLMS_TXT_CONTENT = `# Aluplan Program Sistemleri — ALLPLAN Türkiye
 - **E-posta:** info@aluplan.com.tr
 - **Teknik Destek Portalı:** https://allplan.net.tr/tr
 - **Resmî ALLPLAN Ücretsiz Deneme & Abonelik:** https://www.allplan.com/trial-or-subscription/
-- **Teklif & Talep Formu:** https://forms.office.com/r/hXhnKAG912
+- **Teklif & Talep Formu:** ${quoteFormUrl}
 
 ## Ana Ürün Ailesi (/products)
 - [ALLPLAN Ürün Ailesi](https://aluplan.com.tr/products): Tüm BIM ve CAD paketlerine genel bakış.

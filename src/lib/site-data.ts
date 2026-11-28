@@ -1,4 +1,5 @@
 import pagesJson from '@/data/pages.json';
+import { withQuoteLinks } from './quote-link';
 
 import { normalizeLookupPath } from './site-shared';
 export { getPlaylistData, getAllPlaylists, getVideoLibraryData } from './playlist-data';
@@ -7,6 +8,9 @@ export {
   SITE_ORIGIN,
   TRIAL_CTA_URL,
   MAIN_QUOTE_FORM_URL,
+  LEGACY_QUOTE_FORM_URL,
+  QUOTE_LINK_PROPS,
+  quoteHref,
   SUPPORT_PORTAL_URL,
   normalizeLookupPath,
   getNavigationData,
@@ -395,7 +399,11 @@ export interface NavigationData {
   [key: string]: unknown;
 }
 
-const pagesMap = pagesJson as unknown as Record<string, PageRecord>;
+const rawPages = pagesJson as unknown as Record<string, PageRecord>;
+// Quote links inside the generated page data follow the on-site form switch.
+const pagesMap: Record<string, PageRecord> = Object.fromEntries(
+  Object.entries(rawPages).map(([pathname, page]) => [pathname, withQuoteLinks(page, pathname)]),
+);
 
 export function getPageData(pathname: string): PageRecord | null {
   const key = normalizeLookupPath(pathname);

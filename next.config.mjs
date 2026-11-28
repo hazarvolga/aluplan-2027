@@ -64,6 +64,7 @@ const nextConfig = {
   env: {
     ALUPLAN_SHOW_2027: process.env.ALUPLAN_SHOW_2027 ?? '0',
     ALUPLAN_BLOCK_INDEXING: process.env.ALUPLAN_BLOCK_INDEXING ?? '0',
+    ALUPLAN_SHOW_TEKLIF_FORM: process.env.ALUPLAN_SHOW_TEKLIF_FORM ?? '0',
     ALUPLAN_VERCEL_INSIGHTS: process.env.VERCEL === '1' ? '1' : '0'
   },
   reactStrictMode: true,

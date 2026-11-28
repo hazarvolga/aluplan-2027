@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import type { PageRecord, PlaylistRecord } from '@/lib/site-data';
 import {
-  MAIN_QUOTE_FORM_URL,
+  MAIN_QUOTE_FORM_URL, QUOTE_LINK_PROPS,
   SUPPORT_PORTAL_URL,
   getSiteIdentity,
   getSolutionCatalog,
@@ -212,7 +212,7 @@ export function SubpageView({
                 Teklif, ürün bilgisi ve eğitim taleplerinizi ortak Microsoft Forms üzerinden iletebilirsiniz.
                 Doğrudan iletişim için e-posta ve telefon kanallarımızı kullanabilirsiniz.
               </p>
-              <a href={MAIN_QUOTE_FORM_URL} target="_blank" rel="noopener noreferrer" className="alu-button alu-button--primary alu-button--lg">
+              <a href={MAIN_QUOTE_FORM_URL} {...QUOTE_LINK_PROPS} className="alu-button alu-button--primary alu-button--lg">
                 <span>Talep Formunu Aç</span>
                 <AluIcon name="external-link" size="sm" />
               </a>

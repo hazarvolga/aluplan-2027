@@ -80,7 +80,8 @@ class CivilNewsContentTests(unittest.TestCase):
         self.assertIn("MediaGridWithViewer", view)
         self.assertIn("civilNews2027", view)
         self.assertIn("quoteUrl", view)
-        self.assertIn("MAIN_QUOTE_FORM_URL", PAGE.read_text(encoding="utf-8"))
+        # The shared quote link, either the plain constant or quoteHref() with the page's product.
+        self.assertRegex(PAGE.read_text(encoding="utf-8"), r"MAIN_QUOTE_FORM_URL|quoteHref\(")
         self.assertIn("isReleaseContentEnabled()", PAGE.read_text(encoding="utf-8"))
         self.assertIn('href: "/products/civil"', view.replace("'", '"'))
         self.assertIn("CivilNewsView", PAGE.read_text(encoding="utf-8"))

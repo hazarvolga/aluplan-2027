@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getImageProps } from 'next/image';
 import type { ReactElement } from 'react';
 import type { ContentImage, PageRecord } from '@/lib/site-data';
-import { MAIN_QUOTE_FORM_URL, TRIAL_CTA_URL } from '@/lib/site-shared';
+import { MAIN_QUOTE_FORM_URL, QUOTE_LINK_PROPS, TRIAL_CTA_URL } from '@/lib/site-shared';
 import { AluIcon } from '@/components/ui/AluIcon';
 import { isReleaseContentEnabled } from '@/lib/release-flags';
 import { heroLead } from '@/lib/hero-lead';
@@ -108,8 +108,7 @@ export function SubpageHeroSection({
             <div className="alu-cluster" style={{ marginTop: 'var(--space-stack-sm)' }}>
               <a
                 href={MAIN_QUOTE_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...QUOTE_LINK_PROPS}
                 className="alu-button alu-button--primary alu-button--md"
               >
                 <span>Teklif Talep Formu</span>

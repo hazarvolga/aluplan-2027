@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MAIN_QUOTE_FORM_URL } from '@/lib/site-shared';
+import { MAIN_QUOTE_FORM_URL, QUOTE_LINK_PROPS } from '@/lib/site-shared';
 import { AluIcon } from '@/components/ui/AluIcon';
 import styles from './HomepageMaxPreviewHero.module.css';
 import { HeroBottomLine } from './HeroBottomLine';
@@ -35,7 +35,7 @@ export function HomepageMaxPreviewHero() {
             <Link className="alu-button alu-button--secondary alu-button--md" href="/paket-karsilastirma">
               <span>Paket Karşılaştırın</span><AluIcon name="arrow-right" size="sm" />
             </Link>
-            <a className="alu-button alu-button--secondary alu-button--md" href={MAIN_QUOTE_FORM_URL} target="_blank" rel="noopener noreferrer">
+            <a className="alu-button alu-button--secondary alu-button--md" href={MAIN_QUOTE_FORM_URL} {...QUOTE_LINK_PROPS}>
               <span>Teklif İste</span><AluIcon name="external-link" size="sm" />
             </a>
           </div>

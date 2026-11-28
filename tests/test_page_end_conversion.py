@@ -146,8 +146,7 @@ class PageEndConversionComponentTests(unittest.TestCase):
             "{model.description}",
             "model.actions.map",
             "action.emphasis === 'primary'",
-            'target="_blank"',
-            'rel="noopener noreferrer"',
+            "{ target: '_blank', rel: 'noopener noreferrer' }",
         ]:
             with self.subTest(marker=marker):
                 self.assertIn(marker, component)

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { hasOwnChrome } from '@/lib/chrome-routes';
-import { getNavigationData, MAIN_QUOTE_FORM_URL } from '@/lib/site-shared';
+import { getNavigationData, MAIN_QUOTE_FORM_URL, QUOTE_LINK_PROPS } from '@/lib/site-shared';
 import { SearchDialog } from './SearchDialog';
 import { AluIcon, AluIconName } from '@/components/ui/AluIcon';
 import { clearConsent } from '@/lib/consent';
@@ -133,8 +133,7 @@ export function SiteShell({ children, showAkademi = false }: { children: React.R
             <a
               className="alu-topbar__link"
               href={MAIN_QUOTE_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...QUOTE_LINK_PROPS}
             >
               <span>Hızlı Talep Oluştur</span>
               <AluIcon name="arrow-up-right" size="sm" />
@@ -316,7 +315,7 @@ export function SiteShell({ children, showAkademi = false }: { children: React.R
                   <AluIcon name="mail" size="sm" />
                   <span>{navData.topBar.email}</span>
                 </a>
-                <a className="alu-topbar__link" href={MAIN_QUOTE_FORM_URL} target="_blank" rel="noopener noreferrer">
+                <a className="alu-topbar__link" href={MAIN_QUOTE_FORM_URL} {...QUOTE_LINK_PROPS}>
                   <span>Hızlı Talep Oluştur</span>
                   <AluIcon name="arrow-up-right" size="sm" />
                 </a>

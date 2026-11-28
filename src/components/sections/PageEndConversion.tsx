@@ -5,6 +5,9 @@ import { SectionHeader } from './SectionHeader';
 import type { PageEndConversionModel } from './page-end-conversion-policy';
 import styles from './PageEndConversion.module.css';
 
+// The on-site quote form is an in-site link; every other action here leaves the site.
+const isInternalHref = (href: string): boolean => href.startsWith('/');
+
 export function PageEndConversion({ model }: { model: PageEndConversionModel }): ReactElement {
   const headingId = model.preview?.headingId ?? `page-end-conversion-${model.kind}-heading`;
 
@@ -38,8 +41,7 @@ export function PageEndConversion({ model }: { model: PageEndConversionModel }):
                 <a
                   key={`${action.href}-${action.label}`}
                   href={action.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(isInternalHref(action.href) ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                   className={`alu-button ${
                     action.emphasis === 'primary'
                       ? 'alu-button--primary'

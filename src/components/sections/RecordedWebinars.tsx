@@ -2,7 +2,7 @@ import { DebugComponentLabel } from './DebugComponentLabel';
 import { AluIcon } from '@/components/ui/AluIcon';
 import { recordedWebinars } from '@/data/recorded-webinars';
 import type { StructuredMediaGridSection } from '@/lib/site-data';
-import { MAIN_QUOTE_FORM_URL } from '@/lib/site-shared';
+import { MAIN_QUOTE_FORM_URL, QUOTE_LINK_PROPS } from '@/lib/site-shared';
 import { CompactPageHero } from './CompactPageHero';
 import { MediaGridWithViewer } from './MediaGridWithViewer';
 import styles from './RecordedWebinars.module.css';
@@ -82,7 +82,7 @@ export function RecordedWebinars() {
               <h2 id="webinar-cta" className={styles.groupTitle}>{content.ctaTitle}</h2>
               <p className={styles.text}>{content.ctaText}</p>
             </div>
-            <a className="alu-button alu-button--primary alu-button--md" href={MAIN_QUOTE_FORM_URL} target="_blank" rel="noopener noreferrer">
+            <a className="alu-button alu-button--primary alu-button--md" href={MAIN_QUOTE_FORM_URL} {...QUOTE_LINK_PROPS}>
               <span>{content.ctaLabel}</span>
               <span className="alu-visually-hidden"> (yeni sekmede açılır)</span>
               <AluIcon name="external-link" size="sm" />

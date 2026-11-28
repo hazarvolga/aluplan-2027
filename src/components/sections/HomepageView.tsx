@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { getHomepageData, TRIAL_CTA_URL, MAIN_QUOTE_FORM_URL } from '@/lib/site-shared';
+import { getHomepageData, TRIAL_CTA_URL, MAIN_QUOTE_FORM_URL, QUOTE_LINK_PROPS } from '@/lib/site-shared';
 import { AluIcon } from '@/components/ui/AluIcon';
 import { ProfessionalServicesSection } from './ProfessionalServicesSection';
 import { HomepageMaxPreviewHero } from './HomepageMaxPreviewHero';
@@ -88,8 +88,7 @@ export function HomepageView({ previewMaxHero = false }: { previewMaxHero?: bool
                 <a
                   className="alu-button alu-button--primary alu-button--lg"
                   href={MAIN_QUOTE_FORM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...QUOTE_LINK_PROPS}
                 >
                   <span>Teklif İste</span>
                   <AluIcon name="external-link" size="sm" />
@@ -317,8 +316,7 @@ export function HomepageView({ previewMaxHero = false }: { previewMaxHero?: bool
                 <a
                   className="alu-button alu-button--secondary alu-button--lg"
                   href={MAIN_QUOTE_FORM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...QUOTE_LINK_PROPS}
                 >
                   <span>BIMFlex Teklifi İste</span>
                   <AluIcon name="external-link" size="sm" />

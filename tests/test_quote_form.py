@@ -96,9 +96,13 @@ class QuoteFormTest(unittest.TestCase):
         value = self.value("multiWithAddons")
         self.assertEqual(value["products"], ["bimflex", "scalypso", "aluplan-bim-eklentisi"])
         self.assertEqual(value["scalypsoMode"], "teklif")
-        errors = self.errors("multiAddonsIncomplete")
-        self.assertIn("scalypsoMode", errors)
-        self.assertIn("customerNumber", errors)
+        self.assertIn("scalypsoMode", self.errors("multiAddonsIncomplete"))
+
+    def test_customer_number_is_optional_when_the_addon_joins_other_products(self):
+        # Someone asking for ALLPLAN and the add-on together may not be a customer yet.
+        self.assertEqual(self.value("addonWithOtherProducts")["customerNumber"], "")
+        self.assertNotIn("customerNumber", self.errors("multiAddonsIncomplete"))
+        self.assertIn("customerNumber", self.errors("addonWithOthersLongNumber"))
 
     def test_request_type_is_asked_only_when_a_selected_line_uses_it(self):
         self.assertEqual(self.value("noRequestTypeNeeded")["requestTypes"], [])

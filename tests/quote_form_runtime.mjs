@@ -59,6 +59,8 @@ const cases = {
     customerNumber: 'C300 000 000 0',
   },
   multiAddonsIncomplete: { ...contact, lines: ['bimflex', 'scalypso', 'aluplan-bim-eklentisi'], products: [], requestTypes: ['teknik-bilgi'] },
+  addonWithOtherProducts: { ...contact, lines: ['allplan', 'aluplan-bim-eklentisi'], products: ['allplan-max'], requestTypes: ['fiyat-teklifi'] },
+  addonWithOthersLongNumber: { ...contact, lines: ['allplan', 'aluplan-bim-eklentisi'], products: ['allplan-max'], requestTypes: ['fiyat-teklifi'], customerNumber: 'C'.repeat(200) },
   studentWithOthers: { ...contact, lines: ['ogrenci', 'allplan'], products: ['allplan-max'], requestTypes: ['fiyat-teklifi'], department: 'mimarlik', documentAck: true },
   noRequestTypeNeeded: { ...contact, lines: ['scalypso', 'aluplan-bim-eklentisi'], products: [], scalypsoMode: 'deneme', customerNumber: 'C1' },
   unknownLine: { ...contact, lines: ['does-not-exist'], products: [], requestTypes: ['fiyat-teklifi'] },

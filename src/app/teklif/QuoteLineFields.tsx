@@ -25,6 +25,7 @@ interface QuoteLineFieldsProps {
 }
 
 type LineProps = Pick<QuoteLineFieldsProps, 'form' | 'errors' | 'onChange'> & { line: QuoteLine };
+type LineExtrasProps = LineProps & { isOnlyLine: boolean };
 
 const ownIds = (line: QuoteLine): string[] => line.products.map((product) => product.id);
 /** A line with one product and no question of its own has nothing to ask in its block. */
@@ -49,7 +50,7 @@ function LineProducts({ line, form, errors, onChange }: LineProps) {
 }
 
 /** The questions only this line asks; everything here comes from the catalog. */
-function LineExtras({ line, form, errors, onChange }: LineProps) {
+function LineExtras({ line, form, errors, onChange, isOnlyLine }: LineExtrasProps) {
   return (
     <>
       {hasExtra(line, 'scalypsoMode') && (
@@ -82,7 +83,7 @@ function LineExtras({ line, form, errors, onChange }: LineProps) {
       )}
 
       {hasExtra(line, 'customerNumber') && (
-        <TextField field="customerNumber" label="Müşteri numaranız" value={form.customerNumber} error={errors.customerNumber} isIdentifier autoComplete="off" hint="Allmenu > Bilgi > Müşteri Numarası. Örnek: C300 000 000 0" onChange={(customerNumber) => onChange({ customerNumber })} />
+        <TextField field="customerNumber" label="Müşteri numaranız" value={form.customerNumber} error={errors.customerNumber} required={isOnlyLine} isIdentifier autoComplete="off" hint={`${isOnlyLine ? '' : 'Mevcut müşteriyseniz yazın. '}Allmenu > Bilgi > Müşteri Numarası. Örnek: C300 000 000 0`} onChange={(customerNumber) => onChange({ customerNumber })} />
       )}
 
       {hasExtra(line, 'student') && (
@@ -143,7 +144,7 @@ export function QuoteLineFields({ lines, form, errors, onChange, onRemove }: Quo
       <>
         <LineProducts line={line} form={form} errors={errors} onChange={onChange} />
         {requestType}
-        <LineExtras line={line} form={form} errors={errors} onChange={onChange} />
+        <LineExtras line={line} form={form} errors={errors} onChange={onChange} isOnlyLine />
       </>
     );
   }
@@ -165,7 +166,7 @@ export function QuoteLineFields({ lines, form, errors, onChange, onRemove }: Quo
           {hasOwnQuestions(line) ? (
             <>
               <LineProducts line={line} form={form} errors={errors} onChange={onChange} />
-              <LineExtras line={line} form={form} errors={errors} onChange={onChange} />
+              <LineExtras line={line} form={form} errors={errors} onChange={onChange} isOnlyLine={false} />
             </>
           ) : (
             <p className={styles.lineBlockNote}>Bu ürün için ek seçim gerekmiyor.</p>

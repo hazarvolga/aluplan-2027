@@ -85,6 +85,18 @@ function resolveProducts(lines: readonly QuoteLine[], selected: readonly string[
   return { products: perLine.flatMap((entry) => entry.ids) };
 }
 
+/** Whether the customer number must be filled: only when its line is the whole request. */
+function isCustomerNumberRequired(lines: readonly QuoteLine[]): boolean {
+  return lines.length === 1 && linesHaveExtra(lines, 'customerNumber');
+}
+
+// Asked together with other products, the requester may not be a customer yet, so it stays optional.
+function customerNumberError(lines: readonly QuoteLine[], value: string): string | undefined {
+  if (!linesHaveExtra(lines, 'customerNumber')) return undefined;
+  if (isCustomerNumberRequired(lines)) return requiredText(value, 'Müşteri numarası');
+  return value.length > MAX_SHORT_TEXT ? `Müşteri numarası en fazla ${MAX_SHORT_TEXT} karakter olabilir.` : undefined;
+}
+
 function validateLineFields(lines: readonly QuoteLine[], input: Record<string, unknown>): { errors: QuoteErrors; fields: Partial<QuoteRequest> } {
   const has = (extra: QuoteExtra): boolean => linesHaveExtra(lines, extra);
   const selection = resolveProducts(lines, list(input.products));
@@ -105,9 +117,7 @@ function validateLineFields(lines: readonly QuoteLine[], input: Record<string, u
     ...(has('scalypsoMode') && !isOption(SCALYPSO_MODES, scalypsoMode)
       ? { scalypsoMode: 'Deneme veya teklif seçeneklerinden birini seçin.' }
       : {}),
-    ...(has('customerNumber') && requiredText(customerNumber, 'Müşteri numarası')
-      ? { customerNumber: requiredText(customerNumber, 'Müşteri numarası') }
-      : {}),
+    ...(customerNumberError(lines, customerNumber) ? { customerNumber: customerNumberError(lines, customerNumber) } : {}),
     ...(isStudent && !isOption(STUDENT_DEPARTMENTS, department) ? { department: 'Bölümünüzü seçin.' } : {}),
     ...(isStudent && !documentAck ? { documentAck: 'Geçerli öğrenci belgeniz olduğunu onaylayın.' } : {}),
   };

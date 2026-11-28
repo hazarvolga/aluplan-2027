@@ -16,6 +16,13 @@
 .lineCardText{min-width:0;font-size:var(--type-body-sm-size);line-height:1.3}
 .lineCardText strong{font-weight:var(--font-weight-strong)}
 
+.lineBlock,.lineBlockShared{display:flex;flex-direction:column;gap:var(--space-stack-sm);padding:var(--space-inset-md);border:var(--border-width-default) solid var(--border-default);background:var(--surface-raised)}
+.lineBlock{border-inline-start:.25rem solid var(--accent-border)}
+.lineBlockHeader{display:flex;align-items:center;justify-content:space-between;gap:var(--space-inline-md);padding-block-end:var(--space-stack-xs);border-block-end:var(--border-width-default) solid var(--border-default)}
+.lineBlockTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-inline-sm) var(--space-inline-md);margin:0;font-family:var(--font-heading);font-size:var(--type-h5-size,1.125rem);font-weight:var(--font-weight-strong)}
+.lineBlockHint{color:var(--text-secondary);font-family:var(--font-body,inherit);font-size:var(--type-body-sm-size);font-weight:400}
+.lineBlockNote{margin:0;color:var(--text-secondary);font-size:var(--type-body-sm-size)}
+
 .group{display:flex;flex-direction:column;gap:var(--space-stack-sm);min-width:0;margin:0;padding:0;border:0}
 .group legend{padding:0;margin-block-end:var(--space-stack-xs)}
 .choices{display:flex;flex-direction:column}

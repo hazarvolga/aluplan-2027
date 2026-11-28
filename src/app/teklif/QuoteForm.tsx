@@ -177,7 +177,7 @@ export function QuoteForm({ preselection, fallbackFormUrl }: QuoteFormProps) {
           <h3 id="quote-step-details" className={styles.stepTitle}>
             <span className={styles.stepNumber}>2</span> {lines.length === 1 ? `${lines[0].label} talebiniz` : 'Talebinizin ayrıntıları'}
           </h3>
-          <QuoteLineFields lines={lines} form={form} errors={errors} onChange={update} />
+          <QuoteLineFields lines={lines} form={form} errors={errors} onChange={update} onRemove={toggleLine} />
         </section>
       )}
 

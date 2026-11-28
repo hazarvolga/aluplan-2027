@@ -54,6 +54,7 @@ const requests = {
     jobTitle: 'steel-detailer',
     scalypsoMode: 'deneme',
   },
+  modules: { ...base, lines: ['ax3000', 'cds-addon'], products: ['ax3000-elektrik', 'cds-rampa'], requestTypes: ['teknik-bilgi'] },
   hostile: {
     ...base,
     lines: ['bimflex'],

@@ -14,6 +14,7 @@ import {
   findQuoteLines,
   linesHaveExtra,
   productLabels,
+  subjectProductLabels,
   type QuoteOption,
 } from './quote-catalog';
 import type { QuoteRequest } from './quote-validation';
@@ -84,6 +85,7 @@ function describe(request: QuoteRequest) {
     isStudent: linesHaveExtra(lines, 'student'),
     lineLabel: lines.map((line) => line.label).join(', '),
     products: productLabels(lines, request.products).join(', '),
+    subjectProducts: subjectProductLabels(lines, request.products).join(', '),
     requestTypes: labelsOf(REQUEST_TYPES, request.requestTypes),
     jobTitle: request.jobTitle ? labelOf(JOB_TITLES, request.jobTitle) : '',
     scalypsoMode: request.scalypsoMode ? labelOf(SCALYPSO_MODES, request.scalypsoMode) : '',
@@ -219,7 +221,7 @@ export function buildStaffMail(request: QuoteRequest, meta: QuoteMailMeta): Mail
 
   const title = info.isStudent ? 'Yeni öğrenci indirme başvurusu' : 'Yeni teklif talebi';
   // Requested by the sales team: who is asking, then what for, readable in the inbox list.
-  const subject = `${request.fullName} / ${info.products}`;
+  const subject = `${request.fullName} / ${info.subjectProducts}`;
   const lead = `<strong style="color:${COLOR.text};">${escapeHtml(request.fullName)}</strong>, ${escapeHtml(request.company)} · ${escapeHtml(info.lineLabel)}. Bu maili yanıtladığınızda yanıtınız doğrudan talep sahibine gider.`;
   const body = [
     heading(title, lead),

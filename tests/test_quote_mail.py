@@ -38,6 +38,11 @@ class QuoteMailTest(unittest.TestCase):
             "Deneme Kullanıcı / Allplan Öğrenci Versiyonu",
         )
 
+    def test_subject_names_the_product_line_of_bare_module_names(self):
+        # "Elektrik" or "Rampa" alone says nothing in an inbox list once several lines share a request.
+        self.assertEqual(self.mails["modules"]["staff"]["subject"], "Deneme Kullanıcı / AX3000 MEP Elektrik, CDS Rampa")
+        self.assertEqual(self.read_row("modules", "html")["satir"]["Ürünler"], "Elektrik, Rampa")
+
     def test_staff_reply_goes_to_the_requester(self):
         self.assertEqual(self.mails["allplan"]["staff"]["replyTo"], "deneme@example.com")
 

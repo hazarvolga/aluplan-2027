@@ -16,6 +16,8 @@ export interface QuoteLine {
   productsLegend: string;
   products: readonly QuoteOption[];
   extras: readonly QuoteExtra[];
+  /** Set where product names are bare module names ("Elektrik") that need the line named beside them. */
+  subjectPrefix?: string;
 }
 
 export interface QuotePreselection {
@@ -146,6 +148,7 @@ export const QUOTE_LINES: readonly QuoteLine[] = [
   },
   {
     id: 'ax3000',
+    subjectPrefix: 'AX3000 MEP',
     group: 'tesisat-ve-diger',
     label: 'AX3000 MEP',
     hint: 'Mekanik ve elektrik tesisat',
@@ -161,6 +164,7 @@ export const QUOTE_LINES: readonly QuoteLine[] = [
   },
   {
     id: 'bimx5',
+    subjectPrefix: 'BIMX5',
     group: 'tesisat-ve-diger',
     label: 'BIMX5',
     hint: 'Hakediş, imar ve kurum raporları',
@@ -184,6 +188,7 @@ export const QUOTE_LINES: readonly QuoteLine[] = [
   },
   {
     id: 'cds-addon',
+    subjectPrefix: 'CDS',
     group: 'eklentiler',
     label: 'CDS Allplan Add-On',
     hint: 'Dokuz modüllü eklenti paketi',
@@ -203,6 +208,7 @@ export const QUOTE_LINES: readonly QuoteLine[] = [
   },
   {
     id: 'pythonpart',
+    subjectPrefix: 'PythonPart',
     group: 'eklentiler',
     label: 'Allto PythonPart',
     hint: 'Donatı ve modelleme PythonPart araçları',
@@ -277,6 +283,15 @@ export function linesHaveExtra(lines: readonly QuoteLine[], extra: QuoteExtra): 
 /** Product labels of a request, in the order of its lines. */
 export function productLabels(lines: readonly QuoteLine[], productIds: readonly string[]): string[] {
   return lines.flatMap((line) => line.products.filter((product) => productIds.includes(product.id)).map((product) => product.label));
+}
+
+/** Product names for a mail subject, where each must make sense without its line beside it. */
+export function subjectProductLabels(lines: readonly QuoteLine[], productIds: readonly string[]): string[] {
+  return lines.flatMap((line) =>
+    line.products
+      .filter((product) => productIds.includes(product.id))
+      .map((product) => (line.subjectPrefix ? `${line.subjectPrefix} ${product.label}` : product.label)),
+  );
 }
 
 /** Maps a `?urun=` slug (a line id or a product id) to the form's starting selection. */

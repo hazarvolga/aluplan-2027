@@ -68,18 +68,43 @@ class QuoteFormTest(unittest.TestCase):
 
     def test_valid_allplan_request_is_normalised(self):
         value = self.value("validAllplan")
-        self.assertEqual(value["line"], "allplan")
-        self.assertEqual(value["products"], ["allplan-max", "allplan-civil"])
+        self.assertEqual(value["lines"], ["allplan"])
+        self.assertEqual(value["products"], ["allplan-civil", "allplan-max"])
         self.assertEqual(value["requestTypes"], ["fiyat-teklifi"])
         self.assertEqual(value["phone"], "05320000000")
 
     def test_empty_submission_reports_line_and_contact_fields(self):
         errors = self.errors("emptySubmission")
-        for field in ("line", "fullName", "email", "phone", "company", "city", "workArea", "heardFrom", "consent"):
+        for field in ("lines", "fullName", "email", "phone", "company", "city", "workArea", "heardFrom", "consent"):
             self.assertIn(field, errors)
 
     def test_unknown_line_is_rejected(self):
-        self.assertIn("line", self.errors("unknownLine"))
+        self.assertIn("lines", self.errors("unknownLine"))
+
+    def test_several_product_lines_fit_in_one_request(self):
+        value = self.value("multiFamily")
+        self.assertEqual(value["lines"], ["allplan", "sds2", "ax3000"])
+        self.assertEqual(value["products"], ["allplan-max", "sds2", "ax3000-isitma", "ax3000-elektrik"])
+        self.assertEqual(value["jobTitle"], "steel-detailer")
+
+    def test_every_selected_multi_product_line_needs_a_product(self):
+        message = self.errors("multiMissingProducts")["products"]
+        self.assertIn("AX3000", message)
+        self.assertNotIn("ALLPLAN", message)
+
+    def test_line_specific_questions_apply_when_their_line_is_among_several(self):
+        value = self.value("multiWithAddons")
+        self.assertEqual(value["products"], ["bimflex", "scalypso", "aluplan-bim-eklentisi"])
+        self.assertEqual(value["scalypsoMode"], "teklif")
+        errors = self.errors("multiAddonsIncomplete")
+        self.assertIn("scalypsoMode", errors)
+        self.assertIn("customerNumber", errors)
+
+    def test_request_type_is_asked_only_when_a_selected_line_uses_it(self):
+        self.assertEqual(self.value("noRequestTypeNeeded")["requestTypes"], [])
+
+    def test_student_application_cannot_be_combined_with_products(self):
+        self.assertIn("lines", self.errors("studentWithOthers"))
 
     def test_product_from_another_line_is_rejected(self):
         self.assertIn("products", self.errors("foreignProduct"))

@@ -35,7 +35,7 @@ const delivery = evaluate('src/lib/quote-delivery.ts', (request) => {
 });
 
 const request = {
-  line: 'allplan',
+  lines: ['allplan'],
   products: ['allplan-max'],
   requestTypes: ['fiyat-teklifi'],
   jobTitle: '',

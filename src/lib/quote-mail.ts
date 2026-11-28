@@ -11,8 +11,9 @@ import {
   STUDENT_INVALID_DOCUMENTS,
   STUDENT_VALID_DOCUMENTS,
   WORK_AREAS,
-  findQuoteLine,
-  hasExtra,
+  findQuoteLines,
+  linesHaveExtra,
+  productLabels,
   type QuoteOption,
 } from './quote-catalog';
 import type { QuoteRequest } from './quote-validation';
@@ -78,11 +79,11 @@ function sheetDate(iso: string): string {
 const filled = (rows: readonly Row[]): Row[] => rows.filter(([, value]) => value !== '');
 
 function describe(request: QuoteRequest) {
-  const line = findQuoteLine(request.line);
+  const lines = findQuoteLines(request.lines);
   return {
-    isStudent: hasExtra(line, 'student'),
-    lineLabel: line?.label ?? request.line,
-    products: labelsOf(line?.products ?? [], request.products),
+    isStudent: linesHaveExtra(lines, 'student'),
+    lineLabel: lines.map((line) => line.label).join(', '),
+    products: productLabels(lines, request.products).join(', '),
     requestTypes: labelsOf(REQUEST_TYPES, request.requestTypes),
     jobTitle: request.jobTitle ? labelOf(JOB_TITLES, request.jobTitle) : '',
     scalypsoMode: request.scalypsoMode ? labelOf(SCALYPSO_MODES, request.scalypsoMode) : '',

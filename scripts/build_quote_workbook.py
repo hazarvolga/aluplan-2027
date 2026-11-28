@@ -117,6 +117,9 @@ CAMPAIGN_BLOCK_COL = 18
 EVENT_BLOCK_COL = 22
 HEADER_ROW = 6
 FIRST_ROW = HEADER_ROW + 1
+# A request for several lines lists them in one cell ("ALLPLAN, SDS2"). Matching whole names between
+# separators keeps "ALLPLAN" from also counting "CDS Allplan Add-On".
+FAMILY_CELLS = '", "&Talepler[Ürün Ailesi]&","'
 FAMILY_SHEET_ROWS = 300  # rows prepared on each family sheet; older requests stay in "Talepler"
 FAMILY_VIEW = ["Tarih", "Ürünler", "Talep Türü", "Ad Soyad", "Firma", "E-posta", "GSM", "Şehir", "Çalışma Alanı", "Notlar"]
 MONTHS_SHOWN = 12
@@ -241,7 +244,7 @@ def build_calc_sheet(wb, t, campaign_names: list[str], event_names: list[str]):
     xk.tablo_basligi(ws, t, 6, 6, [("Ürün ailesi", 24), ("Talep", 10)])
     for i, family in enumerate(FAMILIES):
         ws.cell(7 + i, 6, family)
-        ws.cell(7 + i, 7, f"=COUNTIF(Talepler[Ürün Ailesi],F{7 + i})").number_format = integer
+        ws.cell(7 + i, 7, f'=SUMPRODUCT(--ISNUMBER(SEARCH(", "&F{7 + i}&",",{FAMILY_CELLS})))').number_format = integer
 
     xk.tablo_basligi(ws, t, 6, 9, [("Kaynak", 18), ("Talep", 10)])
     for i, source in enumerate(SOURCES):
@@ -354,7 +357,7 @@ def build_family_sheet(wb, t, family: str):
     xk.sayfa_basligi(ws, t, family, "Talepler sayfasından formülle gelir · en yeni talep en üstte", genislik=6)
     ws["B5"].value = "Talep sayısı"
     ws["B5"].font = xk.yazi(t, 9, kalin=True, renk=t.ara)
-    ws["C5"].value = f'=COUNTIF(Talepler[Ürün Ailesi],"{family}")'
+    ws["C5"].value = f'=SUMPRODUCT(--ISNUMBER(SEARCH(", {family},",{FAMILY_CELLS})))'
     ws["C5"].font = xk.yazi(t, 11, kalin=True)
     ws["C5"].alignment = Alignment(horizontal="left")
     widths = {header: width for header, width, _ in REQUEST_COLUMNS}
@@ -365,7 +368,7 @@ def build_family_sheet(wb, t, family: str):
         # n-th largest matching row number = n-th newest request of this family (AGGREGATE skips the errors).
         # The file format needs the _xlfn. prefix; Excel shows the function as plain AGGREGATE.
         ws.cell(row, 1, f'=IF({n}>$C$5,"",_xlfn.AGGREGATE(14,6,(ROW(Talepler[Ürün Ailesi])-ROW(Talepler[[#Headers],[Ürün Ailesi]]))'
-                        f'/(Talepler[Ürün Ailesi]="{family}"),{n}))')
+                        f'/ISNUMBER(SEARCH(", {family},",{FAMILY_CELLS})),{n}))')
         for c, header in enumerate(FAMILY_VIEW):
             cell = ws.cell(row, 2 + c, f'=IF($A{row}="","",INDEX(Talepler[{header}],$A{row})&"")')
             cell.alignment = Alignment(vertical="top", wrap_text=header in ("Notlar", "Ürünler"))

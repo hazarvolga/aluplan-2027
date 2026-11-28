@@ -7,9 +7,10 @@ import {
   QUOTE_GROUPS,
   QUOTE_LINES,
   WORK_AREAS,
+  STUDENT_LINE_ID,
   findQuoteLine,
-  hasExtra,
-  isSingleProductLine,
+  findQuoteLines,
+  linesHaveExtra,
   type QuotePreselection,
 } from '@/lib/quote-catalog';
 import { validateQuoteRequest, type QuoteErrors, type QuoteField, type QuoteRequest } from '@/lib/quote-validation';
@@ -18,16 +19,16 @@ import { QuoteLineFields } from './QuoteLineFields';
 import { QuoteSummary } from './QuoteSummary';
 import styles from './page.module.css';
 
-export type QuoteFormState = Omit<QuoteRequest, 'line'> & { line: string; website: string };
+export type QuoteFormState = QuoteRequest & { website: string };
 
 // Same order as the fields appear, so focus lands on the first invalid one.
 const FIELD_ORDER: readonly QuoteField[] = [
-  'line', 'products', 'requestTypes', 'jobTitle', 'scalypsoMode', 'customerNumber', 'documentAck', 'department',
+  'lines', 'products', 'requestTypes', 'jobTitle', 'scalypsoMode', 'customerNumber', 'documentAck', 'department',
   'fullName', 'email', 'phone', 'company', 'city', 'workArea', 'heardFrom', 'notes', 'consent',
 ];
 
 const buildInitialState = (preselection: QuotePreselection): QuoteFormState => ({
-  line: preselection.line ?? '',
+  lines: preselection.line ? [preselection.line] : [],
   products: preselection.products,
   requestTypes: [],
   jobTitle: '',
@@ -66,8 +67,9 @@ export function QuoteForm({ preselection, fallbackFormUrl }: QuoteFormProps) {
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const formRef = useRef<HTMLFormElement>(null);
 
-  const line = findQuoteLine(form.line);
-  const isStudent = hasExtra(line, 'student');
+  const lines = findQuoteLines(form.lines);
+  const hasSelection = lines.length > 0;
+  const isStudent = linesHaveExtra(lines, 'student');
   const errorCount = Object.keys(errors).length;
 
   // Editing a field clears its own error; the rest stay until the next submit.
@@ -78,17 +80,22 @@ export function QuoteForm({ preselection, fallbackFormUrl }: QuoteFormProps) {
     );
   };
 
-  const selectLine = (lineId: string): void => {
-    const next = findQuoteLine(lineId);
-    update({ line: lineId, products: next && isSingleProductLine(next) ? [next.products[0].id] : [] });
+  // The student download is its own application, so it never shares a request with products.
+  const toggleLine = (lineId: string): void => {
+    if (form.lines.includes(lineId)) {
+      const removed = findQuoteLine(lineId)?.products.map((product) => product.id) ?? [];
+      return update({ lines: form.lines.filter((id) => id !== lineId), products: form.products.filter((id) => !removed.includes(id)) });
+    }
+    if (lineId === STUDENT_LINE_ID) return update({ lines: [lineId], products: [] });
+    update({ lines: [...form.lines.filter((id) => id !== STUDENT_LINE_ID), lineId] });
   };
 
   const focusFirstInvalid = (found: QuoteErrors): void => {
     const first = FIELD_ORDER.find((field) => found[field]);
     if (!first) return;
-    const target = formRef.current?.querySelector<HTMLElement>(
-      `[data-field="${first}"] input, [data-field="${first}"] select, [data-field="${first}"] textarea`,
-    );
+    // Each selected line has its own product group; the first one left empty takes the focus.
+    const scope = first === 'products' ? '[data-field^="products-"]:not(:has(input:checked))' : `[data-field="${first}"]`;
+    const target = formRef.current?.querySelector<HTMLElement>(`${scope} input, ${scope} select, ${scope} textarea`);
     target?.focus();
   };
 
@@ -142,14 +149,17 @@ export function QuoteForm({ preselection, fallbackFormUrl }: QuoteFormProps) {
         <h3 id="quote-step-line" className={styles.stepTitle}>
           <span className={styles.stepNumber}>1</span> Hangi ürünle ilgileniyorsunuz?
         </h3>
-        <div data-field="line" role="radiogroup" aria-labelledby="quote-step-line" aria-describedby={errors.line ? errorId('line') : undefined}>
+        <p className="alu-hint" id="quote-step-line-hint">
+          Birden fazla ürün seçebilirsiniz.
+        </p>
+        <div data-field="lines" role="group" aria-labelledby="quote-step-line" aria-describedby={['quote-step-line-hint', errors.lines ? errorId('lines') : ''].filter(Boolean).join(' ')}>
           {QUOTE_GROUPS.map((group) => (
             <div className={styles.lineGroup} key={group.id}>
               <p className={styles.lineGroupLabel}>{group.label}</p>
               <div className={styles.lineGrid}>
                 {QUOTE_LINES.filter((item) => item.group === group.id).map((item) => (
                   <label className={styles.lineCard} key={item.id}>
-                    <input type="radio" name="line" value={item.id} checked={form.line === item.id} onChange={() => selectLine(item.id)} />
+                    <input type="checkbox" name="lines" value={item.id} checked={form.lines.includes(item.id)} onChange={() => toggleLine(item.id)} />
                     <span className={styles.lineCardText} title={item.hint}>
                       <strong>{item.label}</strong>
                     </span>
@@ -158,20 +168,20 @@ export function QuoteForm({ preselection, fallbackFormUrl }: QuoteFormProps) {
               </div>
             </div>
           ))}
-          <FieldError field="line" message={errors.line} />
+          <FieldError field="lines" message={errors.lines} />
         </div>
       </section>
 
-      {line && (
+      {hasSelection && (
         <section className={styles.step} aria-labelledby="quote-step-details">
           <h3 id="quote-step-details" className={styles.stepTitle}>
-            <span className={styles.stepNumber}>2</span> {line.label} talebiniz
+            <span className={styles.stepNumber}>2</span> {lines.length === 1 ? `${lines[0].label} talebiniz` : 'Talebinizin ayrıntıları'}
           </h3>
-          <QuoteLineFields line={line} form={form} errors={errors} onChange={update} />
+          <QuoteLineFields lines={lines} form={form} errors={errors} onChange={update} />
         </section>
       )}
 
-      {line && (
+      {hasSelection && (
         <section className={styles.step} aria-labelledby="quote-step-contact">
           <h3 id="quote-step-contact" className={styles.stepTitle}>
             <span className={styles.stepNumber}>3</span> İletişim bilgileriniz

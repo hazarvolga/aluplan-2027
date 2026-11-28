@@ -8,14 +8,16 @@ import {
   STUDENT_WORK_AREA_ID,
   WORK_AREAS,
   findQuoteLine,
-  hasExtra,
+  findQuoteLines,
   isSingleProductLine,
+  linesHaveExtra,
+  type QuoteExtra,
   type QuoteLine,
   type QuoteOption,
 } from './quote-catalog';
 
 export interface QuoteRequest {
-  line: string;
+  lines: string[];
   products: string[];
   requestTypes: string[];
   jobTitle: string;
@@ -62,33 +64,48 @@ function requiredText(value: string, label: string): string | undefined {
   return undefined;
 }
 
-function resolveProducts(line: QuoteLine, selected: readonly string[]): { products: string[]; error?: string } {
-  if (isSingleProductLine(line)) return { products: [line.products[0].id] };
-  if (!allOptions(line.products, selected)) return { products: [], error: 'Seçilen ürün bu ürün ailesine ait değil.' };
-  if (selected.length === 0) return { products: [], error: 'En az bir ürün seçin.' };
-  return { products: [...new Set(selected)] };
+const STUDENT_ONLY_MESSAGE = 'Öğrenci Sürümü başvurusu diğer ürünlerle birlikte gönderilemez. Yalnızca birini seçin.';
+
+function resolveLines(selected: readonly string[]): { lines: QuoteLine[]; error?: string } {
+  const lines = findQuoteLines(selected);
+  if (lines.length === 0 || selected.some((id) => !findQuoteLine(id))) return { lines: [], error: 'En az bir ürün ailesi seçin.' };
+  if (lines.length > 1 && linesHaveExtra(lines, 'student')) return { lines: [], error: STUDENT_ONLY_MESSAGE };
+  return { lines };
 }
 
-function validateLineFields(line: QuoteLine, input: Record<string, unknown>): { errors: QuoteErrors; fields: Partial<QuoteRequest> } {
-  const selection = resolveProducts(line, list(input.products));
-  const requestTypes = hasExtra(line, 'requestType') ? list(input.requestTypes) : [];
-  const jobTitle = hasExtra(line, 'jobTitle') ? text(input.jobTitle) : '';
-  const scalypsoMode = hasExtra(line, 'scalypsoMode') ? text(input.scalypsoMode) : '';
-  const customerNumber = hasExtra(line, 'customerNumber') ? text(input.customerNumber) : '';
-  const isStudent = hasExtra(line, 'student');
+function resolveProducts(lines: readonly QuoteLine[], selected: readonly string[]): { products: string[]; error?: string } {
+  const known = lines.flatMap((line) => line.products.map((product) => product.id));
+  if (selected.some((id) => !known.includes(id))) return { products: [], error: 'Seçilen ürün, seçtiğiniz ürün ailelerine ait değil.' };
+  const perLine = lines.map((line) => ({
+    line,
+    ids: isSingleProductLine(line) ? [line.products[0].id] : line.products.map((product) => product.id).filter((id) => selected.includes(id)),
+  }));
+  const empty = perLine.filter((entry) => entry.ids.length === 0).map((entry) => entry.line.label);
+  if (empty.length > 0) return { products: [], error: `${empty.join(', ')} için en az bir ürün seçin.` };
+  return { products: perLine.flatMap((entry) => entry.ids) };
+}
+
+function validateLineFields(lines: readonly QuoteLine[], input: Record<string, unknown>): { errors: QuoteErrors; fields: Partial<QuoteRequest> } {
+  const has = (extra: QuoteExtra): boolean => linesHaveExtra(lines, extra);
+  const selection = resolveProducts(lines, list(input.products));
+  const requestTypes = has('requestType') ? list(input.requestTypes) : [];
+  const jobTitle = has('jobTitle') ? text(input.jobTitle) : '';
+  const scalypsoMode = has('scalypsoMode') ? text(input.scalypsoMode) : '';
+  const customerNumber = has('customerNumber') ? text(input.customerNumber) : '';
+  const isStudent = has('student');
   const department = isStudent ? text(input.department) : '';
   const documentAck = isStudent && input.documentAck === true;
 
   const errors: QuoteErrors = {
     ...(selection.error ? { products: selection.error } : {}),
-    ...(hasExtra(line, 'requestType') && (requestTypes.length === 0 || !allOptions(REQUEST_TYPES, requestTypes))
+    ...(has('requestType') && (requestTypes.length === 0 || !allOptions(REQUEST_TYPES, requestTypes))
       ? { requestTypes: 'Talep türünü seçin.' }
       : {}),
     ...(jobTitle !== '' && !isOption(JOB_TITLES, jobTitle) ? { jobTitle: 'Listeden bir iş tanımı seçin.' } : {}),
-    ...(hasExtra(line, 'scalypsoMode') && !isOption(SCALYPSO_MODES, scalypsoMode)
+    ...(has('scalypsoMode') && !isOption(SCALYPSO_MODES, scalypsoMode)
       ? { scalypsoMode: 'Deneme veya teklif seçeneklerinden birini seçin.' }
       : {}),
-    ...(hasExtra(line, 'customerNumber') && requiredText(customerNumber, 'Müşteri numarası')
+    ...(has('customerNumber') && requiredText(customerNumber, 'Müşteri numarası')
       ? { customerNumber: requiredText(customerNumber, 'Müşteri numarası') }
       : {}),
     ...(isStudent && !isOption(STUDENT_DEPARTMENTS, department) ? { department: 'Bölümünüzü seçin.' } : {}),
@@ -97,7 +114,7 @@ function validateLineFields(line: QuoteLine, input: Record<string, unknown>): { 
 
   return {
     errors,
-    fields: { products: selection.products, requestTypes, jobTitle, scalypsoMode, customerNumber, department, documentAck },
+    fields: { products: selection.products, requestTypes: [...new Set(requestTypes)], jobTitle, scalypsoMode, customerNumber, department, documentAck },
   };
 }
 
@@ -141,11 +158,11 @@ export function validateQuoteRequest(raw: unknown): QuoteValidationResult {
   // The honeypot is invisible to people; a filled value means an automated submission.
   if (text(input.website) !== '') return { ok: false, errors: { form: 'spam' } };
 
-  const line = findQuoteLine(input.line);
-  const lineResult = line ? validateLineFields(line, input) : { errors: { line: 'Bir ürün ailesi seçin.' } as QuoteErrors, fields: {} };
-  const contactResult = validateContact(input, hasExtra(line, 'student'));
+  const { lines, error: linesError } = resolveLines(list(input.lines));
+  const lineResult = linesError ? { errors: { lines: linesError } as QuoteErrors, fields: {} } : validateLineFields(lines, input);
+  const contactResult = validateContact(input, linesHaveExtra(lines, 'student'));
   const errors: QuoteErrors = { ...lineResult.errors, ...contactResult.errors };
 
-  if (!line || Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, value: { line: line.id, ...lineResult.fields, ...contactResult.fields } as QuoteRequest };
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { lines: lines.map((line) => line.id), ...lineResult.fields, ...contactResult.fields } as QuoteRequest };
 }

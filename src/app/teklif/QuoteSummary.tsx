@@ -10,8 +10,9 @@ import {
   STUDENT_DEPARTMENTS,
   STUDENT_DOWNLOAD_URL,
   WORK_AREAS,
-  findQuoteLine,
-  hasExtra,
+  findQuoteLines,
+  linesHaveExtra,
+  productLabels,
   type QuoteOption,
 } from '@/lib/quote-catalog';
 import type { QuoteRequest } from '@/lib/quote-validation';
@@ -29,16 +30,16 @@ interface QuoteSummaryProps {
 /** Shown only after the server has accepted the request. */
 export function QuoteSummary({ request }: QuoteSummaryProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const line = findQuoteLine(request.line);
-  const isStudent = hasExtra(line, 'student');
+  const lines = findQuoteLines(request.lines);
+  const isStudent = linesHaveExtra(lines, 'student');
 
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
 
   const rows: ReadonlyArray<readonly [string, string]> = [
-    ['Ürün ailesi', line?.label ?? request.line],
-    ['Ürünler', labelsOf(line?.products ?? [], request.products)],
+    ['Ürün ailesi', lines.map((line) => line.label).join(', ')],
+    ['Ürünler', productLabels(lines, request.products).join(', ')],
     ['Talep türü', labelsOf(REQUEST_TYPES, request.requestTypes)],
     ['Scalypso talebi', request.scalypsoMode ? labelOf(SCALYPSO_MODES, request.scalypsoMode) : ''],
     ['İş tanımı', request.jobTitle ? labelOf(JOB_TITLES, request.jobTitle) : ''],

@@ -45,10 +45,18 @@ const base = {
 };
 
 const requests = {
-  allplan: { ...base, line: 'allplan', products: ['allplan-max', 'allplan-civil'], requestTypes: ['fiyat-teklifi'] },
+  allplan: { ...base, lines: ['allplan'], products: ['allplan-max', 'allplan-civil'], requestTypes: ['fiyat-teklifi'] },
+  multi: {
+    ...base,
+    lines: ['allplan', 'sds2', 'scalypso'],
+    products: ['allplan-max', 'allplan-civil', 'sds2', 'scalypso'],
+    requestTypes: ['fiyat-teklifi'],
+    jobTitle: 'steel-detailer',
+    scalypsoMode: 'deneme',
+  },
   hostile: {
     ...base,
-    line: 'bimflex',
+    lines: ['bimflex'],
     products: ['bimflex'],
     requestTypes: ['teknik-bilgi'],
     company: 'A & B <b>Yapı</b>',
@@ -56,7 +64,7 @@ const requests = {
   },
   student: {
     ...base,
-    line: 'ogrenci',
+    lines: ['ogrenci'],
     products: ['allplan-ogrenci-surumu'],
     department: 'mimarlik',
     documentAck: true,

@@ -31,13 +31,13 @@ const SAMPLE_CONTACT = {
 const SAMPLES: Record<string, { label: string; request: QuoteRequest }> = {
   teklif: {
     label: 'Teklif talebi (ALLPLAN)',
-    request: { ...SAMPLE_CONTACT, line: 'allplan', products: ['allplan-max', 'allplan-civil'], requestTypes: ['teknik-bilgi', 'fiyat-teklifi'] },
+    request: { ...SAMPLE_CONTACT, lines: ['allplan'], products: ['allplan-max', 'allplan-civil'], requestTypes: ['teknik-bilgi', 'fiyat-teklifi'] },
   },
   ogrenci: {
     label: 'Öğrenci başvurusu',
     request: {
       ...SAMPLE_CONTACT,
-      line: 'ogrenci',
+      lines: ['ogrenci'],
       products: ['allplan-ogrenci-surumu'],
       requestTypes: [],
       department: 'mimarlik',

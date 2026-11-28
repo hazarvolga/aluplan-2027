@@ -5,8 +5,9 @@ import {
   STUDENT_DEPARTMENTS,
   STUDENT_INVALID_DOCUMENTS,
   STUDENT_VALID_DOCUMENTS,
-  hasExtra,
   isSingleProductLine,
+  linesHaveExtra,
+  type QuoteExtra,
   type QuoteLine,
 } from '@/lib/quote-catalog';
 import { AluIcon } from '@/components/ui/AluIcon';
@@ -16,29 +17,44 @@ import type { QuoteFormState } from './QuoteForm';
 import styles from './page.module.css';
 
 interface QuoteLineFieldsProps {
-  line: QuoteLine;
+  lines: readonly QuoteLine[];
   form: QuoteFormState;
   errors: QuoteErrors;
   onChange: (patch: Partial<QuoteFormState>) => void;
 }
 
-/** The questions that depend on the chosen product line; everything here comes from the catalog. */
-export function QuoteLineFields({ line, form, errors, onChange }: QuoteLineFieldsProps) {
+/** The questions that depend on the chosen product lines; everything here comes from the catalog. */
+export function QuoteLineFields({ lines, form, errors, onChange }: QuoteLineFieldsProps) {
+  const has = (extra: QuoteExtra): boolean => linesHaveExtra(lines, extra);
+  const isSeveral = lines.length > 1;
+  const ownIds = (item: QuoteLine): string[] => item.products.map((product) => product.id);
+  const isEmpty = (item: QuoteLine): boolean => !ownIds(item).some((id) => form.products.includes(id));
+
   return (
     <>
-      {!isSingleProductLine(line) && (
-        <ChoiceGroup field="products" legend={line.productsLegend} options={line.products} selected={form.products} multiple layout="columns" error={errors.products} onChange={(products) => onChange({ products })} />
-      )}
+      {lines.filter((item) => !isSingleProductLine(item)).map((item) => (
+        <ChoiceGroup
+          key={item.id}
+          field={`products-${item.id}`}
+          legend={isSeveral ? `${item.label}: ${item.productsLegend.toLocaleLowerCase('tr')}` : item.productsLegend}
+          options={item.products}
+          selected={form.products.filter((id) => ownIds(item).includes(id))}
+          multiple
+          layout="columns"
+          error={errors.products && isEmpty(item) ? `${item.label} için en az bir ürün seçin.` : undefined}
+          onChange={(selected) => onChange({ products: [...form.products.filter((id) => !ownIds(item).includes(id)), ...selected] })}
+        />
+      ))}
 
-      {hasExtra(line, 'requestType') && (
+      {has('requestType') && (
         <ChoiceGroup field="requestTypes" legend="Talep türü" options={REQUEST_TYPES} selected={form.requestTypes} multiple error={errors.requestTypes} onChange={(requestTypes) => onChange({ requestTypes })} />
       )}
 
-      {hasExtra(line, 'scalypsoMode') && (
+      {has('scalypsoMode') && (
         <ChoiceGroup field="scalypsoMode" legend="Scalypso için talebiniz" options={SCALYPSO_MODES} selected={form.scalypsoMode ? [form.scalypsoMode] : []} multiple={false} error={errors.scalypsoMode} onChange={([scalypsoMode]) => onChange({ scalypsoMode })} />
       )}
 
-      {hasExtra(line, 'jobTitle') && (
+      {has('jobTitle') && (
         <div className="alu-field" data-field="jobTitle">
           <label className="alu-label" htmlFor={fieldId('jobTitle')}>
             İş tanımınız
@@ -63,11 +79,11 @@ export function QuoteLineFields({ line, form, errors, onChange }: QuoteLineField
         </div>
       )}
 
-      {hasExtra(line, 'customerNumber') && (
+      {has('customerNumber') && (
         <TextField field="customerNumber" label="Müşteri numaranız" value={form.customerNumber} error={errors.customerNumber} isIdentifier autoComplete="off" hint="Allmenu > Bilgi > Müşteri Numarası. Örnek: C300 000 000 0" onChange={(customerNumber) => onChange({ customerNumber })} />
       )}
 
-      {hasExtra(line, 'student') && (
+      {has('student') && (
         <>
           <div className={styles.documents}>
             <div className={styles.documentsValid}>

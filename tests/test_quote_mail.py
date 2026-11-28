@@ -31,7 +31,7 @@ class QuoteMailTest(unittest.TestCase):
     def test_staff_subject_is_requester_name_then_requested_products(self):
         self.assertEqual(
             self.mails["allplan"]["staff"]["subject"],
-            "Deneme Kullanıcı / ALLPLAN Max, ALLPLAN Civil",
+            "Deneme Kullanıcı / ALLPLAN Civil, ALLPLAN Max",
         )
         self.assertEqual(
             self.mails["student"]["staff"]["subject"],
@@ -71,8 +71,26 @@ class QuoteMailTest(unittest.TestCase):
                  "Çalışma Alanı", "Nereden Duydu", "Scalypso", "İş Tanımı", "Müşteri No", "Notlar", "Kaynak Sayfa"],
             )
             self.assertEqual(row["Ürün Ailesi"], "ALLPLAN")
-            self.assertEqual(row["Ürünler"], "ALLPLAN Max, ALLPLAN Civil")
+            self.assertEqual(row["Ürünler"], "ALLPLAN Civil, ALLPLAN Max")
             self.assertEqual(row["E-posta"], "deneme@example.com")
+
+    def test_request_for_several_lines_stays_one_spreadsheet_row(self):
+        row = self.read_row("multi", "html")["satir"]
+        self.assertEqual(row["Ürün Ailesi"], "ALLPLAN, SDS2, Scalypso")
+        self.assertEqual(row["Ürünler"], "ALLPLAN Civil, ALLPLAN Max, SDS2 | Steel Detailing Software, Scalypso Eklentisi")
+        self.assertEqual(row["Talep Türü"], "Fiyat teklifi talep ediyorum")
+        self.assertEqual(row["İş Tanımı"], "Steel Detailer")
+        self.assertEqual(row["Scalypso"], "Denemek istiyorum")
+
+    def test_mails_for_several_lines_name_every_line_and_product(self):
+        staff = self.mails["multi"]["staff"]
+        self.assertEqual(
+            staff["subject"],
+            "Deneme Kullanıcı / ALLPLAN Civil, ALLPLAN Max, SDS2 | Steel Detailing Software, Scalypso Eklentisi",
+        )
+        for body in (staff["html"], staff["text"], self.mails["multi"]["customer"]["html"]):
+            for expected in ("ALLPLAN", "SDS2", "Scalypso", "ALLPLAN Civil"):
+                self.assertIn(expected, body)
 
     def test_spreadsheet_row_date_is_turkish_local_time(self):
         # 09:30 UTC is 12:30 in Istanbul; the sortable form keeps month counting simple in the workbook.

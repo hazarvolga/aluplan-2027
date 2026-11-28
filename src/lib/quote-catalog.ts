@@ -265,6 +265,20 @@ export function isSingleProductLine(line: QuoteLine): boolean {
   return line.products.length === 1;
 }
 
+/** The known lines among `lineIds`, in catalog order, each once. */
+export function findQuoteLines(lineIds: readonly unknown[]): QuoteLine[] {
+  return QUOTE_LINES.filter((line) => lineIds.includes(line.id));
+}
+
+export function linesHaveExtra(lines: readonly QuoteLine[], extra: QuoteExtra): boolean {
+  return lines.some((line) => line.extras.includes(extra));
+}
+
+/** Product labels of a request, in the order of its lines. */
+export function productLabels(lines: readonly QuoteLine[], productIds: readonly string[]): string[] {
+  return lines.flatMap((line) => line.products.filter((product) => productIds.includes(product.id)).map((product) => product.label));
+}
+
 /** Maps a `?urun=` slug (a line id or a product id) to the form's starting selection. */
 export function resolvePreselection(slug: unknown): QuotePreselection {
   if (typeof slug !== 'string' || slug === '') return { line: null, products: [] };
